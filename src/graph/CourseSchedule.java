@@ -11,47 +11,60 @@ import java.util.Set;
 
 public class CourseSchedule {
 
-    public boolean canFinish(int n, int[][] prerequisites) {
-        // number of adjacencies of each prerequisite course
-        List<Integer>[] adj = new List[n];
-        // number of courses needed to take a course
+   public boolean canFinish(int n, int[][] prerequisites) {
+
+        // adjacency:  course -> list of courses that depend on it
+        List<List<Integer>> adj = new ArrayList<>();
+
+        // indegree of each course (number of prerequisites)
         int[] indegree = new int[n];
-        // ans vector to keep track of the topological order.
+
+        // just to store the order of courses (not required for the problem, but useful for understanding)
         List<Integer> ans = new ArrayList<>();
 
+        // initialize adjacency list
+        for (int i = 0; i < n; i++) {
+            adj.add(new ArrayList<>());
+        }
+
+        // build the graph course -> list of courses that depend on it
         for (int[] pair : prerequisites) {
             int course = pair[0];
             int prerequisite = pair[1];
-            if (adj[prerequisite] == null) {
-                adj[prerequisite] = new ArrayList<>();
-            }
-            adj[prerequisite].add(course);
+
+            adj.get(prerequisite).add(course);
             indegree[course]++;
         }
-
+        
+        // queue for courses with no prerequisites
         Queue<Integer> queue = new LinkedList<>();
+
         for (int i = 0; i < n; i++) {
             if (indegree[i] == 0) {
                 queue.offer(i);
             }
         }
-
+        
+        // process courses in topological order
+        // we can say that here we are "taking" the courses
         while (!queue.isEmpty()) {
             int current = queue.poll();
+            // add to answer list (not necessary for the problem) the list is an possible solution order
             ans.add(current);
-
-            if (adj[current] != null) {
-                for (int next : adj[current]) {
-                    indegree[next]--;
-                    if (indegree[next] == 0) {
-                        queue.offer(next);
-                    }
+            
+            // for each course that depends on the current course we decrease its indegree because we have "taken" the current course
+            for (int next : adj.get(current)) {
+                indegree[next]--;
+                // if indegree becomes 0, it means we can take this course now
+                if (indegree[next] == 0) {
+                    // then we add it to the queue to start the process again
+                    queue.offer(next);
                 }
             }
         }
-
+        
+        // if we were able to take all courses, then it's possible to finish
         return ans.size() == n;
-    
     }
 
     public boolean canFinishDfs(int numCourses, int[][] prerequisites) {
